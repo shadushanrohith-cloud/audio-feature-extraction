@@ -7,10 +7,9 @@ import numpy as np
 import pandas as pd
 
 # ============================================================
-# VOXY AUDIO PIPELINE
 # 1. Convert any audio/video file in audio/ to MP3
-# 2. Delete the original file if conversion succeeded
-# 3. Analyse every MP3 (skip if already analysed)
+# 2. Delete the original if conversion succeeded
+# 3. Make one frame CSV per MP3 in dataset/ (skip if it exists)
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +19,6 @@ DATASET_DIR = BASE_DIR / "dataset"
 for folder in (AUDIO_DIR, DATASET_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
-# Everything in this list gets converted to mp3
 CONVERT_EXTENSIONS = {
     ".m4a", ".wav", ".flac", ".ogg", ".aac", ".wma",
     ".opus", ".mp4", ".webm", ".mkv", ".mov", ".aiff", ".amr",
@@ -30,10 +28,6 @@ SAMPLE_RATE = 44100
 FRAME_DURATION = 0.100   # 100 ms window
 HOP_DURATION = 0.050     # 50 ms hop
 
-
-# ============================================================
-# STEP 1 + 2: CONVERT TO MP3 AND DELETE ORIGINALS
-# ============================================================
 
 def convert_all_to_mp3():
     ffmpeg = shutil.which("ffmpeg")
@@ -45,7 +39,6 @@ def convert_all_to_mp3():
         f for f in AUDIO_DIR.iterdir()
         if f.is_file() and f.suffix.lower() in CONVERT_EXTENSIONS
     )
-
     print(f"\nFiles to convert : {len(files)}")
 
     for f in files:
@@ -63,17 +56,12 @@ def convert_all_to_mp3():
             if result.returncode != 0 or not mp3_path.exists():
                 print(f"    FAILED: {result.stderr.strip()}")
                 if mp3_path.exists():
-                    mp3_path.unlink()   # remove half-written file
-                continue                # keep the original file
+                    mp3_path.unlink()
+                continue   # keep the original
 
-        # Conversion succeeded -> delete the original
         f.unlink()
         print("    Done -> original deleted")
 
-
-# ============================================================
-# STEP 3: FEATURE EXTRACTION
-# ============================================================
 
 def extract_features(audio_path: Path) -> pd.DataFrame:
     audio, sr = librosa.load(audio_path, sr=SAMPLE_RATE, mono=True)
@@ -144,7 +132,6 @@ def analyse_all_mp3():
         f for f in AUDIO_DIR.iterdir()
         if f.is_file() and f.suffix.lower() == ".mp3"
     )
-
     print(f"\nMP3 files found  : {len(mp3_files)}")
 
     analysed, skipped, failed = 0, 0, 0
@@ -174,10 +161,6 @@ def analyse_all_mp3():
     print(f"Failed   : {failed}")
     print("==========================================")
 
-
-# ============================================================
-# RUN
-# ============================================================
 
 print("\n========== VOXY PIPELINE ==========")
 convert_all_to_mp3()

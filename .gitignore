@@ -219,3 +219,7 @@ __marimo__/
 audio/
 venv/
 dataset/
+
+videos/
+
+track_id/
