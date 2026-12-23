@@ -1,3 +1,4 @@
+git rm -r --cached track_id videos
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -219,7 +220,3 @@ __marimo__/
 audio/
 venv/
 dataset/
-
-videos/
-
-track_id/
